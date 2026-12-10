@@ -3,8 +3,8 @@ info:
   title: Test Case API
   version: 1.0.0
   description: >
-    Minimal test case management API for Exercise 7. The agent extends this
-    document when it adds the DELETE /tests/{id} operation.
+    Minimal test case management API for Exercise 7. Supports listing,
+    registering, fetching, and retiring test cases.
 paths:
   /tests:
     get:
@@ -43,7 +43,27 @@ paths:
           description: The test case
         "404":
           description: Test case not found
-    # TODO (agent): document the DELETE /tests/{id} operation here.
+    delete:
+      summary: Retire a test case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Test case deleted
+        "404":
+          description: Test case not found
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    type: string
 components:
   schemas:
     TestCase:

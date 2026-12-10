@@ -4,13 +4,11 @@
  * A tiny, dependency-free HTTP API built on Node's `http` module so the agent
  * can scaffold a new endpoint, test it, and document it end-to-end.
  *
- * Existing endpoints:
- *   GET  /tests         -> list all test cases
- *   POST /tests         -> register a test case ({ "name": string })
- *   GET  /tests/:id     -> fetch one test case
- *
- * The agent-mode task (see TASK.md) is to add DELETE /tests/:id, for
- * retiring a test case that's no longer needed.
+ * Endpoints:
+ *   GET    /tests      -> list all test cases
+ *   POST   /tests      -> register a test case ({ "name": string })
+ *   GET    /tests/:id  -> fetch one test case
+ *   DELETE /tests/:id  -> retire a test case
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
@@ -72,9 +70,13 @@ export function createApp(): Server {
       return sendJson(res, 200, testCase);
     }
 
-    // TODO (agent): add DELETE /tests/:id
-    //   - 204 No Content when the test case existed and was removed
-    //   - 404 { error } when it does not exist
+    // DELETE /tests/:id
+    if (req.method === "DELETE" && isTests && parts.length === 2) {
+      const id = Number(parts[1]);
+      if (!testCases.delete(id)) return sendJson(res, 404, { error: `Test case ${id} not found` });
+      res.writeHead(204);
+      return res.end();
+    }
 
     return sendJson(res, 404, { error: "Not found" });
   });
