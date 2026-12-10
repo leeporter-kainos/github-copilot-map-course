@@ -5,10 +5,12 @@
   "type": "module",
   "description": "Exercise 8 — Subagents & Custom Agents starter",
   "scripts": {
+    "test": "node --import tsx --test tests/review-target.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^22.5.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.6.0"
   }
 }

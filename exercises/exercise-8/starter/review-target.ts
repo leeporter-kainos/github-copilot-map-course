@@ -8,31 +8,108 @@
  * reviewing and test-writing, not you.
  */
 
-import { createHash } from "node:crypto";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-// Issue: hard-coded secret / credential in source (OWASP A07).
-const API_KEY = "sk-live-1234567890-super-secret";
+// Fixed (F4): the API key is read from the environment at runtime, never
+// hard-coded in source.
+export function getApiKey(): string {
+  const apiKey = process.env.API_KEY;
+  if (!apiKey) {
+    throw new Error("API_KEY is not configured");
+  }
+  return apiKey;
+}
 
 interface User {
   id: number;
   name: string;
 }
 
-// Issue: SQL injection via string concatenation (OWASP A03).
-export function findUserQuery(db: { query: (sql: string) => User[] }, name: string): User[] {
-  const sql = "SELECT * FROM users WHERE name = '" + name + "'";
-  return db.query(sql);
+// Fixed (F1): parameterised query; the name is never part of the SQL text.
+export function findUserQuery(
+  db: { query: (sql: string, params: unknown[]) => User[] },
+  name: string,
+): User[] {
+  return db.query("SELECT * FROM users WHERE name = ?", [name]);
 }
 
-// Issue: use of eval on untrusted input (OWASP A03 / code injection).
+// Fixed (F2): a small arithmetic parser replaces eval. Only numbers,
+// + - * /, brackets, "." and spaces are allowed.
 export function calculate(expression: string): number {
-  // eslint-disable-next-line no-eval
-  return eval(expression);
+  const invalid = (): Error => new Error("Invalid expression");
+  if (!/^[0-9+\-*/(). ]*$/.test(expression)) {
+    throw invalid();
+  }
+  const tokens = expression.match(/\d+(?:\.\d+)?|\.\d+|[+\-*/()]|\S/g) ?? [];
+  let position = 0;
+
+  // expression := term (("+" | "-") term)*
+  function parseExpression(): number {
+    let value = parseTerm();
+    while (tokens[position] === "+" || tokens[position] === "-") {
+      const operator = tokens[position++];
+      const right = parseTerm();
+      value = operator === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+
+  // term := factor (("*" | "/") factor)*
+  function parseTerm(): number {
+    let value = parseFactor();
+    while (tokens[position] === "*" || tokens[position] === "/") {
+      const operator = tokens[position++];
+      const right = parseFactor();
+      value = operator === "*" ? value * right : value / right;
+    }
+    return value;
+  }
+
+  // factor := ("+" | "-") factor | number | "(" expression ")"
+  function parseFactor(): number {
+    const token = tokens[position++];
+    if (token === "-") return -parseFactor();
+    if (token === "+") return parseFactor();
+    if (token === "(") {
+      const value = parseExpression();
+      if (tokens[position++] !== ")") throw invalid();
+      return value;
+    }
+    if (token !== undefined && /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(token)) {
+      return Number(token);
+    }
+    throw invalid();
+  }
+
+  const result = parseExpression();
+  if (position !== tokens.length) {
+    throw invalid();
+  }
+  return result;
 }
 
-// Issue: weak hashing (MD5) for passwords, no salt (OWASP A02).
+// Fixed (F3): salted scrypt instead of unsalted MD5.
+// Stored format: "<saltHex>:<hashHex>".
+const SALT_BYTES = 16;
+const KEY_LENGTH = 64;
+
 export function hashPassword(password: string): string {
-  return createHash("md5").update(password).digest("hex");
+  const salt = randomBytes(SALT_BYTES);
+  const hash = scryptSync(password, salt, KEY_LENGTH);
+  return `${salt.toString("hex")}:${hash.toString("hex")}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const [saltHex, hashHex] = stored.split(":");
+  if (!saltHex || !hashHex || !/^[0-9a-f]+$/i.test(saltHex) || !/^[0-9a-f]+$/i.test(hashHex)) {
+    return false;
+  }
+  const expected = Buffer.from(hashHex, "hex");
+  if (expected.length !== KEY_LENGTH) {
+    return false;
+  }
+  const actual = scryptSync(password, Buffer.from(saltHex, "hex"), KEY_LENGTH);
+  return timingSafeEqual(actual, expected);
 }
 
 // Issue: missing input validation + unbounded loop / no bounds checks.
@@ -40,7 +117,8 @@ export function getNthItem(items: unknown[], index: number): unknown {
   return items[index];
 }
 
-// Issue: leaks secret via logs (sensitive data exposure).
+// Fixed (F5): only log whether a key is configured, never the key itself.
 export function debugAuth(): void {
-  console.log("Using API key:", API_KEY);
+  const apiKey = process.env.API_KEY;
+  console.log("API key configured:", Boolean(apiKey));
 }
