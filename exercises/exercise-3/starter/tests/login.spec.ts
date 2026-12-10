@@ -14,15 +14,19 @@ import { LoginPage } from "../pages/LoginPage.ts";
 test.describe("login flow", () => {
   test("a valid user can sign in", async ({ page }) => {
     const login = new LoginPage(page);
-    // TODO: use the LoginPage to sign in with valid credentials and
-    // assert the welcome message is visible and greets the user.
-    throw new Error("not implemented");
+    await login.goto();
+    await login.login("standard_user", "secret_sauce");
+    await expect(login.welcomeMessage()).toBeVisible();
+    await expect(login.welcomeMessage()).toHaveText("Welcome, standard_user");
+    await expect(login.errorMessage()).toBeHidden();
   });
 
   test("an invalid user sees an error", async ({ page }) => {
     const login = new LoginPage(page);
-    // TODO: attempt to sign in with bad credentials and assert the
-    // error message is visible.
-    throw new Error("not implemented");
+    await login.goto();
+    await login.login("standard_user", "wrong_password");
+    await expect(login.errorMessage()).toBeVisible();
+    await expect(login.errorMessage()).toHaveText("Invalid credentials");
+    await expect(login.welcomeMessage()).toBeHidden();
   });
 });

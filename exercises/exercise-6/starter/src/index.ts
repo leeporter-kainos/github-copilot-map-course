@@ -16,6 +16,13 @@ export function totalCiCost(suites: TestSuite[]): number {
   return suites.reduce((sum, s) => sum + s.ciCostInPence, 0);
 }
 
+export function formatCurrency(pence: number): string {
+  return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+  }).format(pence / 100);
+}
+
 // TODO: add a formatCurrency function
 // Once you've written .github/copilot-instructions.md, use Copilot to
 // implement `formatCurrency(pence: number): string` that returns a GBP

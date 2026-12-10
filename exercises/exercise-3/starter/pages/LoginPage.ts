@@ -17,34 +17,40 @@ import type { Page, Locator } from "@playwright/test";
  */
 export class LoginPage {
   readonly page: Page;
+  readonly usernameInput: Locator;
+  readonly passwordInput: Locator;
+  readonly loginButton: Locator;
+  readonly welcome: Locator;
+  readonly error: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    // TODO: define locators for the username, password, button,
-    // welcome message and error message.
+    this.usernameInput = page.locator("#username");
+    this.passwordInput = page.locator("#password");
+    this.loginButton = page.locator("#login-button");
+    this.welcome = page.locator("#welcome");
+    this.error = page.locator("#error");
   }
 
   /** Navigate to the login page. */
   async goto(): Promise<void> {
-    // TODO: implement (hint: this.page.goto("/"))
-    throw new Error("not implemented");
+    await this.page.goto("/");
   }
 
   /** Fill in the credentials and submit the form. */
   async login(username: string, password: string): Promise<void> {
-    // TODO: implement
-    throw new Error("not implemented");
+    await this.usernameInput.fill(username);
+    await this.passwordInput.fill(password);
+    await this.loginButton.click();
   }
 
   /** Return the visible welcome message text after a successful login. */
   welcomeMessage(): Locator {
-    // TODO: implement
-    throw new Error("not implemented");
+    return this.welcome;
   }
 
   /** Return the visible error message locator after a failed login. */
   errorMessage(): Locator {
-    // TODO: implement
-    throw new Error("not implemented");
+    return this.error;
   }
 }

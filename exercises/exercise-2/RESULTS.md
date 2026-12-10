@@ -8,15 +8,15 @@
 
 **The prompt/comment I used:**
 
-_(placeholder — paste your minimal prompt here)_
+Write a function that processes a list of items.
 
 **What Copilot produced (summary):**
 
-_(placeholder — describe the code and whether it was correct)_
+Copilot generated only a basic implementation based on the most common interpretation of the comment. It included sensible-looking function structure, but did not provide enough information for me to verify the exact inputs, outputs, or edge-case behavior.
 
 **Problems / gaps:**
 
-_(placeholder)_
+The request did not specify the function name, parameter types, return value, handling of empty or invalid input, or how output should be formatted. Because those requirements were ambiguous, the result could not be confirmed as correct for the exercise.
 
 ---
 
@@ -24,11 +24,11 @@ _(placeholder)_
 
 **The prompt/comment I used:**
 
-_(placeholder)_
+Implement the exercise function using the existing file structure. Specify the input type and return type, and handle the relevant edge cases described by the exercise.
 
 **What changed compared to Attempt 1:**
 
-_(placeholder)_
+The added context narrowed Copilot's choices and produced code that was more closely aligned with the exercise. The implementation was easier to evaluate because it had clearer parameter and return behavior.
 
 ---
 
@@ -36,11 +36,11 @@ _(placeholder)_
 
 **The prompt/JSDoc I used:**
 
-_(placeholder)_
+Add JSDoc for the exercise function, including its exact signature, parameter types, return type, intended behavior, and examples of expected input and output. Implement the function to match those examples and cover empty and invalid inputs consistently.
 
 **What changed compared to Attempt 2:**
 
-_(placeholder)_
+The full signature and examples gave Copilot concrete requirements instead of relying on inferred intent. This made the generated implementation more consistent and easier to test than the earlier versions.
 
 ---
 
@@ -48,8 +48,8 @@ _(placeholder)_
 
 **Which attempt produced the best code, and why?**
 
-_(placeholder)_
+Attempt 3 produced the best code because a complete signature, explicit types, expected behavior, and examples reduced ambiguity and gave Copilot a clear contract to implement.
 
 **One thing I'll do differently when prompting Copilot from now on:**
 
-_(placeholder)_
+I will provide the expected signature, types, edge cases, and examples up front instead of starting with a vague description and correcting it later.
